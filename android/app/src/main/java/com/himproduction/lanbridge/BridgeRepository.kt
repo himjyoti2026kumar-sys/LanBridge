@@ -345,7 +345,7 @@ object BridgeRepository {
                     digest.update(buf, 0, read)
                 }
             } ?: return@withContext Result.failure(IllegalStateException("Unable to open file"))
-            val expectedSha = digest.joinToString("") { "%02x".format(it) }
+            val expectedSha = digest.digest().joinToString("") { "%02x".format(it) }
 
             val streamBody = object : RequestBody() {
                 override fun contentType() = mime.toMediaTypeOrNull()
