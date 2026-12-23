@@ -1,0 +1,114 @@
+name: Build Windows App
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like 'refs/tags/v*') {
+            $ver = $env:GITHUB_REF -replace '^refs/tags/v', ''
+          } else {
+            $ver = '1.1.0'
+          }
+          echo "app_version=$ver" >> $env:GITHUB_OUTPUT
+          Write-Host "Building LanBridge Windows v$ver"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        working-directory: windows
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build LanBridge.exe & UninstallLanBridge.exe
+        working-directory: windows
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --clean --onedir --windowed `
+            --name "LanBridge" `
+            --icon "assets\app_icon.ico" `
+            --add-data "ui;ui" `
+            --add-data "assets;assets" `
+            --hidden-import uvicorn.logging `
+            --hidden-import uvicorn.loops `
+            --hidden-import uvicorn.loops.auto `
+            --hidden-import uvicorn.protocols `
+            --hidden-import uvicorn.protocols.http `
+            --hidden-import uvicorn.protocols.http.auto `
+            --hidden-import uvicorn.protocols.websockets `
+            --hidden-import uvicorn.protocols.websockets.auto `
+            --hidden-import uvicorn.lifespan `
+            --hidden-import uvicorn.lifespan.on `
+            --hidden-import zeroconf._utils.ipaddress `
+            --hidden-import zeroconf._handlers.answers `
+            desktop_app.py
+
+          pyinstaller --noconfirm --clean --onefile --windowed `
+            --name "UninstallLanBridge" `
+            --icon "assets\app_icon.ico" `
+            uninstaller.py
+
+      - name: Compile LanBridge-Setup.exe (Inno Setup 6)
+        working-directory: windows
+        shell: pwsh
+        run: |
+          $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
+          if (-not $iscc) {
+            foreach ($c in @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "${env:ProgramFiles}\Inno Setup 6\ISCC.exe")) {
+              if (Test-Path $c) { $iscc = $c; break }
+            }
+          }
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          if (-not (Test-Path $iscc)) {
+            throw "Failed to locate Inno Setup compiler (ISCC.exe)."
+          }
+          & $iscc "/DMyAppVersion=${{ steps.version.outputs.app_version }}" "installer.iss"
+          if (-not (Test-Path "setup_out\LanBridge-Setup.exe")) {
+            throw "Expected setup_out\LanBridge-Setup.exe was not generated."
+          }
+
+      - name: Package Portable Windows ZIP
+        working-directory: windows
+        shell: pwsh
+        run: |
+          Copy-Item 'dist/UninstallLanBridge.exe' 'dist/LanBridge/UninstallLanBridge.exe' -Force
+          Compress-Archive -Path 'dist/LanBridge/*' -DestinationPath 'LanBridge-Windows-Portable.zip' -Force
+
+      - name: Upload Windows Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: LanBridge-Windows
+          path: |
+            windows/setup_out/LanBridge-Setup.exe
+            windows/LanBridge-Windows-Portable.zip
+
+      - name: Publish Windows Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            windows/setup_out/LanBridge-Setup.exe
+            windows/LanBridge-Windows-Portable.zip
