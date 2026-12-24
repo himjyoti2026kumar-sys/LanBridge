@@ -29,6 +29,25 @@ def resource_base() -> Path:
 ASSETS_DIR = resource_base() / "assets"
 
 
+def _isolated_user32():
+    from ctypes import wintypes
+    u32 = ctypes.WinDLL("user32", use_last_error=True)
+    u32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+    u32.FindWindowW.restype = wintypes.HWND
+    u32.LoadImageW.argtypes = [
+        wintypes.HINSTANCE, wintypes.LPCWSTR, wintypes.UINT,
+        ctypes.c_int, ctypes.c_int, wintypes.UINT,
+    ]
+    u32.LoadImageW.restype = wintypes.HANDLE
+    u32.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+    u32.SendMessageW.restype = ctypes.c_ssize_t
+    u32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
+    u32.ShowWindow.restype = wintypes.BOOL
+    u32.SetForegroundWindow.argtypes = [wintypes.HWND]
+    u32.SetForegroundWindow.restype = wintypes.BOOL
+    return u32
+
+
 def apply_win32_window_icon(title: str) -> None:
     """Inject LanBridge .ico into the pywebview HWND titlebar & Alt+Tab switcher."""
     if os.name != "nt":
@@ -37,7 +56,7 @@ def apply_win32_window_icon(title: str) -> None:
     if not ico.is_file():
         return
     try:
-        user32 = ctypes.windll.user32
+        user32 = _isolated_user32()
         IMAGE_ICON = 1
         LR_LOADFROMFILE = 0x0010
         WM_SETICON = 0x0080
@@ -60,7 +79,7 @@ def focus_existing_ui_window() -> bool:
     if os.name != "nt":
         return False
     try:
-        user32 = ctypes.windll.user32
+        user32 = _isolated_user32()
         hwnd = user32.FindWindowW(None, WINDOW_TITLE)
         if hwnd:
             user32.ShowWindow(hwnd, 9)  # SW_RESTORE
@@ -151,7 +170,7 @@ class ChildDesktopAPI:
 def run_ui_child(url: str) -> None:
     if os.name == "nt":
         try:
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_USER_MODEL_ID)
+            ctypes.WinDLL("shell32", use_last_error=True).SetCurrentProcessExplicitAppUserModelID(APP_USER_MODEL_ID)
         except Exception:
             pass
 
@@ -277,9 +296,14 @@ def run_tray_host(start_in_tray: bool) -> None:
     if os.name == "nt":
         from tray_win import signal_existing_tray_open
         try:
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_USER_MODEL_ID)
-            _mutex_handle = ctypes.windll.kernel32.CreateMutexW(None, False, MUTEX_NAME)
-            if ctypes.windll.kernel32.GetLastError() == 183:
+            from ctypes import wintypes
+            _shell32 = ctypes.WinDLL("shell32", use_last_error=True)
+            _shell32.SetCurrentProcessExplicitAppUserModelID(APP_USER_MODEL_ID)
+            _kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            _kernel32.CreateMutexW.argtypes = [wintypes.LPVOID, wintypes.BOOL, wintypes.LPCWSTR]
+            _kernel32.CreateMutexW.restype = wintypes.HANDLE
+            _mutex_handle = _kernel32.CreateMutexW(None, False, MUTEX_NAME)
+            if ctypes.get_last_error() == 183:
                 if not start_in_tray:
                     if not signal_existing_tray_open():
                         focus_existing_ui_window()

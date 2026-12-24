@@ -55,9 +55,9 @@ ID_QUIT = 1005
 
 
 if os.name == "nt":
-    user32 = ctypes.windll.user32
-    kernel32 = ctypes.windll.kernel32
-    shell32 = ctypes.windll.shell32
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    shell32 = ctypes.WinDLL("shell32", use_last_error=True)
 
     LRESULT = ctypes.c_ssize_t
     WNDPROCTYPE = ctypes.WINFUNCTYPE(
