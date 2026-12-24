@@ -45,6 +45,16 @@ object PairingStore {
         )
     }
 
+    fun clearPairing(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .remove("pc_name")
+            .remove("ip")
+            .remove("port")
+            .remove("token")
+            .remove("sha256")
+            .apply()
+    }
+
     fun isTextOnlyMode(context: Context): Boolean {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean("text_only_mode", false)
@@ -53,6 +63,17 @@ object PairingStore {
     fun setTextOnlyMode(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean("text_only_mode", enabled)
+            .apply()
+    }
+
+    fun isIntroEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("intro_enabled", true)
+    }
+
+    fun setIntroEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean("intro_enabled", enabled)
             .apply()
     }
 

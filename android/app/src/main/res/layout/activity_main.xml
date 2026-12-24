@@ -1,28 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/him_bg"
-    android:fillViewport="true">
+    android:background="@color/him_canvas">
 
+    <!-- MAIN APP SCAFFOLD -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <!-- Header -->
+        <!-- Clean Top App Bar (Zero cramped checkboxes or overlapping text) -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="64dp"
+            android:background="@color/him_bg"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:layout_marginBottom="14dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp">
 
             <ImageView
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:src="@mipmap/ic_launcher"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/ic_lanbridge_logo"
                 android:contentDescription="LanBridge" />
 
             <LinearLayout
@@ -30,235 +31,434 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginStart="12dp"
+                android:layout_marginEnd="8dp"
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/tvAppTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="LanBridge"
+                    android:textColor="@color/him_text"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/viewStatusDot"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:background="@drawable/bg_dot_offline" />
+
+                    <TextView
+                        android:id="@+id/tvStatus"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Not paired"
+                        android:textColor="@color/him_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnTopQr"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_icon_btn"
+                android:contentDescription="Scan PC QR"
+                android:padding="9dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_qr" />
+
+            <ImageButton
+                android:id="@+id/btnTopSettings"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_icon_btn"
+                android:contentDescription="Settings"
+                android:padding="9dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_settings" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/him_border" />
+
+        <!-- UNPAIRED CLEAN ONBOARDING STATE -->
+        <ScrollView
+            android:id="@+id/unpairedContainer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="28dp">
+
+                <ImageView
+                    android:layout_width="88dp"
+                    android:layout_height="88dp"
+                    android:src="@drawable/ic_lanbridge_logo"
+                    android:contentDescription="LanBridge Logo" />
+
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="LanBridge v1.2"
+                    android:layout_marginTop="20dp"
+                    android:text="Connect to your PC"
                     android:textColor="@color/him_text"
-                    android:textSize="20sp"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="3dp"
+                    android:text="Open LanBridge on Windows over the same Wi-Fi or mobile hotspot, then scan its QR code to start syncing."
+                    android:textColor="@color/him_muted"
+                    android:textSize="14sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOnboardScan"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="26dp"
+                    android:minHeight="52dp"
+                    android:backgroundTint="@color/him_accent"
+                    android:text="Scan Windows QR Code"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="HIM PRODUCTION · LOCAL WI-FI BRIDGE"
+                    android:layout_marginTop="16dp"
+                    android:text="100% Local Encrypted Wi-Fi · Zero Cloud"
                     android:textColor="@color/him_muted"
-                    android:textSize="11sp"
-                    android:letterSpacing="0.06" />
+                    android:textSize="12sp" />
             </LinearLayout>
+        </ScrollView>
 
-            <CheckBox
-                android:id="@+id/cbTextOnly"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Text Only"
-                android:textColor="@color/him_muted"
-                android:textSize="12sp"
-                android:buttonTint="@color/him_accent" />
-        </LinearLayout>
-
-        <!-- Connection Status Card -->
+        <!-- CONNECTED WORKSPACE (ACTION TILES + FEED + PINNED COMPOSER) -->
         <LinearLayout
+            android:id="@+id/connectedContainer"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="14dp"
-            android:layout_marginBottom="12dp">
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Not paired yet"
-                android:textColor="@color/him_text"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvPeerInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Open LanBridge on Windows and scan the QR code."
-                android:textColor="@color/him_muted"
-                android:textSize="12sp" />
-
+            <!-- Compact 3-Tile Action Strip (Icon over 1-2 word label -> impossible to clip or overlap) -->
             <LinearLayout
+                android:id="@+id/actionTilesRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="10dp">
 
-                <Button
-                    android:id="@+id/btnScanQr"
+                <!-- Tile 1: Snap Notes -> PC Ctrl+V -->
+                <LinearLayout
+                    android:id="@+id/tileSnapNotes"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:backgroundTint="@color/him_accent"
-                    android:text="Scan PC QR"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF" />
+                    android:minHeight="76dp"
+                    android:background="@drawable/bg_tile"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="10dp">
 
-                <Button
-                    android:id="@+id/btnReconnect"
-                    android:layout_width="wrap_content"
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_camera"
+                        android:contentDescription="Snap Notes" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="Snap Notes"
+                        android:textColor="@color/him_text"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Tile 2: Send Lossless File -->
+                <LinearLayout
+                    android:id="@+id/tileSendFile"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:layout_marginStart="8dp"
-                    android:backgroundTint="@color/him_surface"
-                    android:text="Reconnect"
-                    android:textAllCaps="false"
-                    android:textColor="@color/him_text" />
-            </LinearLayout>
-        </LinearLayout>
+                    android:minHeight="76dp"
+                    android:background="@drawable/bg_tile"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="10dp">
 
-        <!-- Two-Way Text & Clipboard Actions -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="14dp"
-            android:layout_marginBottom="12dp">
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_file"
+                        android:contentDescription="Send File" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="PC ↔ Mobile Clipboard"
-                android:textColor="@color/him_text"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="10dp" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="Send File"
+                        android:textColor="@color/him_text"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btnPullPcClip"
+                <!-- Tile 3: Pull PC Clipboard -->
+                <LinearLayout
+                    android:id="@+id/tilePullPc"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:backgroundTint="@color/him_accent"
-                    android:text="Pull PC Text"
+                    android:layout_marginStart="8dp"
+                    android:minHeight="76dp"
+                    android:background="@drawable/bg_tile"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_pull"
+                        android:contentDescription="Pull PC Text" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="Pull PC"
+                        android:textColor="@color/him_text"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Offline Reconnect Banner (visible only when disconnected) -->
+            <LinearLayout
+                android:id="@+id/offlineBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_marginEnd="14dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_card"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvOfflineMsg"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Reconnecting to PC on Wi-Fi…"
+                    android:textColor="@color/him_muted"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnReconnectBanner"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:minWidth="0dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="Retry"
                     android:textAllCaps="false"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/him_accent"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
-
-                <Button
-                    android:id="@+id/btnSendClip"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-                    android:backgroundTint="@color/him_surface"
-                    android:text="Send Phone Text"
-                    android:textAllCaps="false"
-                    android:textColor="@color/him_text" />
             </LinearLayout>
 
-            <!-- Media / Camera Drops (hidden when Text Only is checked) -->
-            <LinearLayout
-                android:id="@+id/mediaActionsBox"
+            <!-- Live Bridge Feed -->
+            <ScrollView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginTop="10dp">
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="12dp">
 
-                <Button
-                    android:id="@+id/btnSnapToPc"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:backgroundTint="@color/him_surface"
-                    android:text="Snap Whiteboard / Notes → PC Ctrl+V"
-                    android:textAllCaps="false"
-                    android:textColor="@color/him_text" />
-
-                <Button
-                    android:id="@+id/btnSendFile"
+                <LinearLayout
+                    android:id="@+id/feedContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:backgroundTint="@color/him_surface"
-                    android:text="Send Lossless File to PC"
-                    android:textAllCaps="false"
-                    android:textColor="@color/him_text" />
-            </LinearLayout>
-        </LinearLayout>
+                    android:orientation="vertical" />
+            </ScrollView>
 
-        <!-- Quick Note Push Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="14dp"
-            android:layout_marginBottom="12dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Push Link or Note to PC"
-                android:textColor="@color/him_text"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="8dp" />
+            <!-- Pinned Bottom Composer Bar (Chat-style, clean alignment, zero overlap) -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/him_border" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:background="@color/him_bg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="12dp">
 
-                <EditText
-                    android:id="@+id/etQuickNote"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_input"
-                    android:hint="Paste URL or type note…"
-                    android:minHeight="44dp"
-                    android:padding="10dp"
-                    android:textColor="@color/him_text"
-                    android:textColorHint="@color/him_muted"
-                    android:textSize="14sp" />
+                    android:background="@drawable/bg_composer"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="12dp">
 
-                <Button
+                    <ImageButton
+                        android:id="@+id/btnSendPhoneClip"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Send current phone clipboard to PC"
+                        android:padding="9dp"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/ic_clip_send" />
+
+                    <EditText
+                        android:id="@+id/etQuickNote"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@android:color/transparent"
+                        android:hint="Send link or note to PC…"
+                        android:imeOptions="actionSend"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:maxLines="4"
+                        android:paddingTop="10dp"
+                        android:paddingBottom="10dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:textColor="@color/him_text"
+                        android:textColorHint="@color/him_muted"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <ImageButton
                     android:id="@+id/btnPushNote"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
                     android:layout_marginStart="8dp"
-                    android:backgroundTint="@color/him_accent"
-                    android:text="Push"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF" />
+                    android:background="@drawable/bg_send_circle"
+                    android:contentDescription="Send to PC"
+                    android:padding="12dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_send" />
             </LinearLayout>
-        </LinearLayout>
-
-        <!-- Recent Activity Feed -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="14dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Live Bridge Activity (Tap to Copy)"
-                android:textColor="@color/him_text"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="8dp" />
-
-            <LinearLayout
-                android:id="@+id/feedContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
         </LinearLayout>
     </LinearLayout>
-</ScrollView>
+
+    <!-- FULL-SCREEN HIM PRODUCTION INTRO SPLASH OVERLAY (EXACT YT CONVERTER STYLE) -->
+    <FrameLayout
+        android:id="@+id/himSplashOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/him_bg"
+        android:clickable="true"
+        android:focusable="true">
+
+        <View
+            android:id="@+id/splashGlowView"
+            android:layout_width="320dp"
+            android:layout_height="180dp"
+            android:layout_gravity="center"
+            android:alpha="0"
+            android:background="@drawable/bg_splash_glow" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingStart="36dp"
+            android:paddingEnd="36dp">
+
+            <ImageView
+                android:id="@+id/ivHimSplash"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:alpha="0"
+                android:maxWidth="300dp"
+                android:src="@drawable/him_splash"
+                android:contentDescription="HIM production" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="32dp"
+            android:letterSpacing="0.16"
+            android:text="HIM PRODUCTION"
+            android:textColor="#4DFFFFFF"
+            android:textSize="11sp" />
+    </FrameLayout>
+</FrameLayout>

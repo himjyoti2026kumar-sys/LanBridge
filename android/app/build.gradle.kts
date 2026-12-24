@@ -11,8 +11,8 @@ android {
         applicationId = "com.himproduction.lanbridge"
         minSdk = 24
         targetSdk = 34
-        versionCode = (project.findProperty("versionCode")?.toString()?.toIntOrNull()) ?: 120
-        versionName = (project.findProperty("versionName")?.toString()) ?: "1.2.0"
+        versionCode = (project.findProperty("versionCode")?.toString()?.toIntOrNull()) ?: 200
+        versionName = (project.findProperty("versionName")?.toString()) ?: "2.0.0"
     }
 
     signingConfigs {
