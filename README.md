@@ -5,11 +5,6 @@
 <h1 align="center">LanBridge</h1>
 
 <p align="center">
-  <strong>Stop messaging yourself on WhatsApp.</strong><br />
-  Encrypted local Wi-Fi clipboard sync, lossless file drops, and <strong>Snap Whiteboard → Windows <code>Ctrl+V</code></strong> — zero cloud, zero ads, zero compression.
-</p>
-
-<p align="center">
   <a href="https://github.com/himjyoti2026kumar-sys/LanBridge/releases/latest">
     <img src="https://img.shields.io/github/v/release/himjyoti2026kumar-sys/LanBridge?style=for-the-badge&color=e61e25&label=Release" alt="Latest Release" />
   </a>
@@ -32,6 +27,23 @@
     <img src="https://img.shields.io/badge/Visit-Download%20Website-212630?style=for-the-badge" alt="Download Website" />
   </a>
 </p>
+
+---
+
+## Problems It Solves (Fast)
+
+- **Messaging yourself on WhatsApp / Telegram** just to move a link, OTP, password, or code snippet between your PC and Android — gone.
+- **Compressed, blurry photos & videos** from chat apps or slow cloud uploads — replaced with direct lossless local Wi-Fi transfers verified by SHA-256.
+- **Crooked whiteboard / notebook photos** that take 5 steps to crop, upload, download, and insert — snap once on Android and hit `Ctrl+V` straight into Word, Notion, Discord, or VS Code on Windows.
+- **Privacy leaks, logins & paywalls** — zero accounts, zero cloud servers, zero ads, and pinned TLS encryption that never leaves your router or mobile hotspot.
+- **Broken clipboard sync on Android 10–16** — works cleanly without root via instant PC→Phone push, offline text queuing, Pull PC Text, Quick Settings Tile, and Android Share Sheet.
+- **USB cable hunting & bloated transfer apps** — pair once with a QR code, or flip **Text-Only Mode** when you just want an ultra-lightweight clipboard bridge.
+
+---
+
+## What Is LanBridge?
+
+**LanBridge** (by **HIM Production**) is a free, open-source, 100% local Windows ↔ Android bridge over Wi-Fi or mobile hotspot. It gives you instant two-way encrypted clipboard sync (with a dedicated **Text-Only Mode**), lossless raw file transfers, and one-tap **Snap Whiteboard / Notes → Windows `Ctrl+V`** — with zero cloud servers and zero compression.
 
 ---
 
