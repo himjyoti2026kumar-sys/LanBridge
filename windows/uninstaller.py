@@ -7,7 +7,8 @@ from tkinter import messagebox
 from pathlib import Path
 
 APP_NAME = "LanBridge"
-REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\HIM_LanBridge"
+REG_UNINSTALL = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\HIM_LanBridge"
+REG_RUN = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 
 def remove_app() -> None:
@@ -15,7 +16,12 @@ def remove_app() -> None:
         subprocess.run(["taskkill", "/f", "/im", "LanBridge.exe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         import winreg
         try:
-            winreg.DeleteKey(winreg.HKEY_CURRENT_USER, REG_PATH)
+            winreg.DeleteKey(winreg.HKEY_CURRENT_USER, REG_UNINSTALL)
+        except OSError:
+            pass
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, REG_RUN, 0, winreg.KEY_SET_VALUE) as key:
+                winreg.DeleteValue(key, "HIM_LanBridge")
         except OSError:
             pass
 
@@ -43,7 +49,7 @@ def main() -> None:
     root.withdraw()
     ok = messagebox.askyesno(
         "Uninstall LanBridge — HIM Production",
-        "Remove LanBridge and its Windows shortcuts?\n\nYour saved files in Downloads\\LanBridge will NOT be deleted.",
+        "Remove LanBridge, its Windows Startup entry, and shortcuts?\n\nYour saved files in Downloads\\LanBridge will NOT be deleted.",
     )
     if not ok:
         sys.exit(0)

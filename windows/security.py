@@ -20,7 +20,7 @@ CONFIG_PATH = DATA_DIR / "config.json"
 CERT_PATH = DATA_DIR / "lanbridge_cert.pem"
 KEY_PATH = DATA_DIR / "lanbridge_key.pem"
 LAN_PORT = 53318
-APP_VERSION = "1.1.0"
+APP_VERSION = "2.0.0"
 
 
 def get_primary_lan_ip() -> str:
@@ -60,6 +60,8 @@ def load_config() -> Dict[str, Any]:
         "auto_sync_pc_to_phone": True,
         "text_only_mode": False,
         "auto_paste_snaps": True,
+        "minimize_to_tray": True,
+        "start_with_windows": False,
         "show_intro": True,
         "intro_sound": True,
     }

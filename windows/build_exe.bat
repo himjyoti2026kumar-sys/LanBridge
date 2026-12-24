@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 
 echo ==================================================
-echo   Building LanBridge v1.1.0 EXE (HIM Production)
+echo   Building LanBridge v1.2.0 EXE (HIM Production)
 echo ==================================================
 where python >nul 2>nul
 if errorlevel 1 (
@@ -31,6 +31,8 @@ pyinstaller --noconfirm --clean --onedir --windowed ^
   --hidden-import uvicorn.lifespan.on ^
   --hidden-import zeroconf._utils.ipaddress ^
   --hidden-import zeroconf._handlers.answers ^
+  --hidden-import tray_win ^
+  --hidden-import startup_win ^
   desktop_app.py
 
 if errorlevel 1 (

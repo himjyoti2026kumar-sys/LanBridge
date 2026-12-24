@@ -633,7 +633,7 @@
         <a href="#features">Features</a>
         <a href="#setup">Quick Setup</a>
         <a id="navRepoLink" href="https://github.com" target="_blank" rel="noopener">GitHub</a>
-        <a class="nav-cta" href="#download">Download v1.1</a>
+        <a class="nav-cta" href="#download">Download v2.0</a>
       </nav>
     </div>
   </header>
@@ -643,7 +643,7 @@
     <section class="hero" id="download">
       <div class="pill-badge">
         <span class="pill-dot"></span>
-        <span id="versionBadge">Windows &amp; Android · v1.1.0 · 100% Local Encrypted Wi-Fi</span>
+        <span id="versionBadge">Windows &amp; Android · v2.0.0 · 100% Local Encrypted Wi-Fi</span>
       </div>
 
       <h1>
@@ -721,7 +721,7 @@
         <div class="win-titlebar">
           <div class="win-title-left">
             <img src="assets/logo.png" alt="" />
-            <span>LanBridge v1.1 — Interactive Bridge Preview</span>
+            <span>LanBridge v2.0 — Interactive Bridge Preview</span>
           </div>
           <div class="mock-controls">
             <div class="mode-switch">
@@ -962,7 +962,7 @@
         });
         if (!res.ok) return;
         const release = await res.json();
-        const tag = release.tag_name || "v1.1.0";
+        const tag = release.tag_name || "v2.0.0";
         const assets = release.assets || [];
 
         const setupAsset = assets.find((a) => /setup.*\.exe$/i.test(a.name));

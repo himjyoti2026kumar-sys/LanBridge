@@ -43,7 +43,8 @@ data class FeedItem(
     val subtitle: String,
     val textPayload: String? = null,
     val fileId: String? = null,
-    val filename: String? = null
+    val filename: String? = null,
+    val isOutgoing: Boolean = false
 )
 
 object BridgeRepository {
@@ -77,6 +78,11 @@ object BridgeRepository {
 
     var onIncomingFileOffer: ((fileId: String, filename: String, size: Long) -> Unit)? = null
     var onIncomingPcText: ((text: String, fromPc: String) -> Unit)? = null
+
+    fun clearFeed() {
+        items.clear()
+        _feed.value = emptyList()
+    }
 
     private fun pushFeed(item: FeedItem) {
         items.add(0, item)
@@ -130,7 +136,7 @@ object BridgeRepository {
         webSocket = okClient.newWebSocket(req, object : WebSocketListener() {
             override fun onOpen(ws: WebSocket, response: Response) {
                 _connected.value = true
-                _statusText.value = "Connected to ${cfg.pcName} (${cfg.ip})"
+                _statusText.value = "Connected · ${cfg.ip}"
             }
 
             override fun onMessage(ws: WebSocket, text: String) {
@@ -141,7 +147,7 @@ object BridgeRepository {
                 _connected.value = false
                 if (code == 4401) {
                     keepAlive = false
-                    _statusText.value = "Token expired — re-scan PC QR code"
+                    _statusText.value = "Token expired — re-scan PC QR"
                 } else {
                     _statusText.value = "Disconnected — retrying…"
                     scheduleReconnect()
@@ -150,7 +156,7 @@ object BridgeRepository {
 
             override fun onFailure(ws: WebSocket, t: Throwable, response: Response?) {
                 _connected.value = false
-                _statusText.value = "Offline — retrying on LAN…"
+                _statusText.value = "Offline — retrying on Wi-Fi…"
                 scheduleReconnect()
             }
         })
@@ -182,8 +188,8 @@ object BridgeRepository {
             val obj = JSONObject(raw)
             when (obj.optString("type")) {
                 "welcome" -> {
-                    val pc = obj.optString("pc_name", activeConfig?.pcName ?: "Windows PC")
-                    _statusText.value = "Connected to $pc"
+                    val ip = activeConfig?.ip ?: "LAN"
+                    _statusText.value = "Connected · $ip"
                 }
                 "clip_text" -> {
                     val clip = obj.optString("text", "")
@@ -193,9 +199,10 @@ object BridgeRepository {
                         pushFeed(
                             FeedItem(
                                 id = System.nanoTime().toString(),
-                                title = "PC → Phone Text",
-                                subtitle = clip.take(220),
-                                textPayload = clip
+                                title = "PC → Phone",
+                                subtitle = clip.take(240),
+                                textPayload = clip,
+                                isOutgoing = false
                             )
                         )
                         onIncomingPcText?.invoke(clip, from)
@@ -210,10 +217,11 @@ object BridgeRepository {
                         pushFeed(
                             FeedItem(
                                 id = fid,
-                                title = "PC Sent File (Tap to Save)",
+                                title = "PC Sent File",
                                 subtitle = "$fname (${formatBytes(size)})",
                                 fileId = fid,
-                                filename = fname
+                                filename = fname,
+                                isOutgoing = false
                             )
                         )
                         onIncomingFileOffer?.invoke(fid, fname, size)
@@ -247,9 +255,10 @@ object BridgeRepository {
                 pushFeed(
                     FeedItem(
                         id = System.nanoTime().toString(),
-                        title = "Pulled from PC Clipboard",
-                        subtitle = text.take(220),
-                        textPayload = text
+                        title = "Pulled from PC",
+                        subtitle = text.take(240),
+                        textPayload = text,
+                        isOutgoing = false
                     )
                 )
                 Result.success(text)
@@ -276,9 +285,10 @@ object BridgeRepository {
             pushFeed(
                 FeedItem(
                     id = System.nanoTime().toString(),
-                    title = "Phone → PC Text",
-                    subtitle = clean.take(220),
-                    textPayload = clean
+                    title = "You → PC",
+                    subtitle = clean.take(240),
+                    textPayload = clean,
+                    isOutgoing = true
                 )
             )
         }
@@ -308,9 +318,10 @@ object BridgeRepository {
                     pushFeed(
                         FeedItem(
                             id = System.nanoTime().toString(),
-                            title = "Phone → PC Text",
-                            subtitle = clean.take(220),
-                            textPayload = clean
+                            title = "You → PC",
+                            subtitle = clean.take(240),
+                            textPayload = clean,
+                            isOutgoing = true
                         )
                     )
                     true
@@ -383,15 +394,16 @@ object BridgeRepository {
                 val savedName = json.optString("filename", fileName)
                 val pasted = json.optBoolean("pasted_to_clipboard", false)
                 val label = if (pasteToClipboard && pasted) {
-                    "Snap Ready for PC Ctrl+V"
+                    "Snap → PC Ctrl+V"
                 } else {
-                    "Sent Lossless to PC"
+                    "File → PC"
                 }
                 pushFeed(
                     FeedItem(
                         id = System.nanoTime().toString(),
                         title = label,
-                        subtitle = savedName
+                        subtitle = savedName,
+                        isOutgoing = true
                     )
                 )
                 Result.success(if (pasted) "Ready to Ctrl+V on PC!" else "Saved $savedName on PC")

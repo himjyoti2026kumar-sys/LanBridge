@@ -9,7 +9,7 @@ import time
 import uuid
 from collections import deque
 from pathlib import Path
-from typing import Any, Deque, Dict, List, Optional, Set
+from typing import Any, Callable, Deque, Dict, List, Optional, Set
 
 from fastapi import FastAPI, File, Header, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -28,6 +28,7 @@ from security import (
     regenerate_token,
     save_config,
 )
+from startup_win import is_startup_enabled, set_startup_enabled
 
 
 def resource_base() -> Path:
@@ -65,6 +66,8 @@ def unique_path(folder: Path, filename: str) -> Path:
 class BridgeState:
     def __init__(self) -> None:
         self.cfg = load_config()
+        if os.name == "nt":
+            self.cfg["start_with_windows"] = is_startup_enabled()
         self.cert_path, self.key_path, self.cert_sha256 = ensure_tls_cert()
         self.lan_loop: Optional[asyncio.AbstractEventLoop] = None
         self.ui_loop: Optional[asyncio.AbstractEventLoop] = None
@@ -74,9 +77,10 @@ class BridgeState:
         self.history: Deque[Dict[str, Any]] = deque(maxlen=80)
         self.shared_files: Dict[str, Path] = {}
 
-        # Holds the latest PC->Phone text so offline phones receive it on reconnect
         self.pending_pc_text: Optional[Dict[str, Any]] = None
         self.last_pc_text: str = ""
+        self.on_request_quit: Optional[Callable[[], None]] = None
+        self.on_status_changed: Optional[Callable[[], None]] = None
 
         self.zeroconf: Optional[Zeroconf] = None
         self.zc_info: Optional[ServiceInfo] = None
@@ -146,7 +150,6 @@ class BridgeState:
             self.ui_clients.discard(ws)
 
     def push_android_event(self, payload: Dict[str, Any]) -> bool:
-        """Broadcast to connected Android phones; returns True if at least one phone is connected."""
         has_clients = len(self.android_clients) > 0
         if self.lan_loop and has_clients:
             asyncio.run_coroutine_threadsafe(self._broadcast_android(payload), self.lan_loop)
@@ -212,8 +215,33 @@ class BridgeState:
             return
         self.send_text_to_phones(text, source_label="Auto Ctrl+C", update_pc_clip=False)
 
+    def _notify_status_changed(self) -> None:
+        if self.on_status_changed:
+            try:
+                self.on_status_changed()
+            except Exception:
+                pass
+
+    def toggle_auto_sync(self) -> bool:
+        new_val = not bool(self.cfg.get("auto_sync_pc_to_phone", True))
+        self.cfg["auto_sync_pc_to_phone"] = new_val
+        save_config(self.cfg)
+        self._notify_status_changed()
+        self.push_ui_event({"type": "settings", "snapshot": self.status_snapshot()})
+        return new_val
+
+    def toggle_startup(self) -> bool:
+        target = not is_startup_enabled()
+        actual = set_startup_enabled(target)
+        self.cfg["start_with_windows"] = actual
+        save_config(self.cfg)
+        self.push_ui_event({"type": "settings", "snapshot": self.status_snapshot()})
+        return actual
+
     def status_snapshot(self) -> Dict[str, Any]:
         pairing = build_pairing_payload(self.cfg, self.cert_sha256)
+        startup_val = is_startup_enabled() if os.name == "nt" else bool(self.cfg.get("start_with_windows", False))
+        self.cfg["start_with_windows"] = startup_val
         return {
             "version": APP_VERSION,
             "device_name": self.cfg.get("device_name", "Windows PC"),
@@ -226,6 +254,8 @@ class BridgeState:
             "auto_sync_pc_to_phone": bool(self.cfg.get("auto_sync_pc_to_phone", True)),
             "text_only_mode": bool(self.cfg.get("text_only_mode", False)),
             "auto_paste_snaps": bool(self.cfg.get("auto_paste_snaps", True)),
+            "minimize_to_tray": bool(self.cfg.get("minimize_to_tray", True)),
+            "start_with_windows": startup_val,
             "show_intro": bool(self.cfg.get("show_intro", True)),
             "intro_sound": bool(self.cfg.get("intro_sound", True)),
             "has_pending_text": self.pending_pc_text is not None,
@@ -279,6 +309,7 @@ async def lan_websocket(
         "connected_at": int(time.time()),
     }
     state.android_clients[ws] = dev_info
+    state._notify_status_changed()
     state.push_ui_event({"type": "devices", "devices": state.connected_devices()})
 
     await ws.send_json({
@@ -288,7 +319,6 @@ async def lan_websocket(
         "ts": int(time.time()),
     })
 
-    # Deliver any text queued while phone was offline
     if state.pending_pc_text is not None:
         try:
             await ws.send_json(state.pending_pc_text)
@@ -327,6 +357,7 @@ async def lan_websocket(
         pass
     finally:
         state.android_clients.pop(ws, None)
+        state._notify_status_changed()
         state.push_ui_event({"type": "devices", "devices": state.connected_devices()})
 
 
@@ -339,7 +370,6 @@ async def lan_get_clipboard(
     x_auth_token: Optional[str] = Header(default=None),
     token: Optional[str] = Query(default=None),
 ) -> Dict[str, Any]:
-    """Let Android pull the current Windows PC text clipboard on demand."""
     _verify_token(x_auth_token or token)
     text = state.clipboard.get_text() or state.last_pc_text or ""
     return {
@@ -356,7 +386,6 @@ async def lan_post_clipboard(
     x_auth_token: Optional[str] = Header(default=None),
     x_device_name: str = Header(default="Android Phone"),
 ) -> Dict[str, Any]:
-    """Direct HTTPS clipboard push from Android -> PC."""
     _verify_token(x_auth_token)
     text = (body.text or "").strip()
     if not text:
@@ -380,7 +409,6 @@ async def lan_upload(
     x_paste_clipboard: str = Header(default="0"),
     x_expected_sha256: Optional[str] = Header(default=None),
 ) -> Dict[str, Any]:
-    """Lossless chunked upload + optional 'Snap to PC Clipboard' (CF_DIB)."""
     _verify_token(x_auth_token)
     safe_name = sanitize_filename(file.filename or "snap.jpg")
     dest = unique_path(state.get_download_dir(), safe_name)
@@ -452,7 +480,7 @@ async def lan_download_file(
 
 
 # ==============================================================================
-# 2. LOCAL DESKTOP UI APP (127.0.0.1 only, for pywebview)
+# 2. LOCAL DESKTOP UI APP (127.0.0.1 only, for pywebview child window)
 # ==============================================================================
 ui_app = FastAPI(title="LanBridge Desktop UI")
 
@@ -488,6 +516,9 @@ class SettingsPayload(BaseModel):
     auto_sync_pc_to_phone: Optional[bool] = None
     text_only_mode: Optional[bool] = None
     auto_paste_snaps: Optional[bool] = None
+    minimize_to_tray: Optional[bool] = None
+    start_with_windows: Optional[bool] = None
+    download_dir: Optional[str] = None
     show_intro: Optional[bool] = None
     intro_sound: Optional[bool] = None
     device_name: Optional[str] = None
@@ -605,6 +636,17 @@ async def ui_update_settings(body: SettingsPayload) -> Dict[str, Any]:
         state.cfg["text_only_mode"] = body.text_only_mode
     if body.auto_paste_snaps is not None:
         state.cfg["auto_paste_snaps"] = body.auto_paste_snaps
+    if body.minimize_to_tray is not None:
+        state.cfg["minimize_to_tray"] = body.minimize_to_tray
+    if body.start_with_windows is not None:
+        if os.name == "nt":
+            state.cfg["start_with_windows"] = set_startup_enabled(body.start_with_windows)
+        else:
+            state.cfg["start_with_windows"] = body.start_with_windows
+    if body.download_dir is not None and body.download_dir.strip():
+        chosen = Path(body.download_dir.strip())
+        chosen.mkdir(parents=True, exist_ok=True)
+        state.cfg["download_dir"] = str(chosen)
     if body.show_intro is not None:
         state.cfg["show_intro"] = body.show_intro
     if body.intro_sound is not None:
@@ -612,7 +654,22 @@ async def ui_update_settings(body: SettingsPayload) -> Dict[str, Any]:
     if body.device_name is not None and body.device_name.strip():
         state.cfg["device_name"] = body.device_name.strip()[:40]
     save_config(state.cfg)
+    state._notify_status_changed()
     return state.status_snapshot()
+
+
+@ui_app.post("/api/local/clear_history")
+async def ui_clear_history() -> Dict[str, Any]:
+    state.history.clear()
+    return {"ok": True}
+
+
+@ui_app.post("/api/local/quit")
+async def ui_quit_app() -> Dict[str, Any]:
+    """Stop LanBridge completely (closes UI, tray icon, and background servers)."""
+    if state.on_request_quit:
+        state.on_request_quit()
+    return {"ok": True}
 
 
 @ui_app.websocket("/ws/ui")

@@ -4,7 +4,7 @@ cd /d "%~dp0"
 
 set "APP_NAME=LanBridge"
 set "PUBLISHER=HIM Production"
-set "APP_VERSION=1.1.0"
+set "APP_VERSION=1.2.0"
 set "INSTALL_DIR=%LOCALAPPDATA%\Programs\HIM Production\LanBridge"
 set "EXE_PATH=%INSTALL_DIR%\LanBridge.exe"
 set "ICON_PATH=%INSTALL_DIR%\_internal\assets\app_icon.ico"
@@ -28,6 +28,8 @@ pyinstaller --noconfirm --clean --onedir --windowed ^
   --hidden-import uvicorn.lifespan.on ^
   --hidden-import zeroconf._utils.ipaddress ^
   --hidden-import zeroconf._handlers.answers ^
+  --hidden-import tray_win ^
+  --hidden-import startup_win ^
   desktop_app.py
 
 pyinstaller --noconfirm --clean --onefile --windowed ^
@@ -55,6 +57,9 @@ reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\HIM_LanBridge"
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\HIM_LanBridge" /v "InstallLocation" /t REG_SZ /d "%INSTALL_DIR%" /f >nul
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\HIM_LanBridge" /v "UninstallString" /t REG_SZ /d "\"%INSTALL_DIR%\UninstallLanBridge.exe\"" /f >nul
 
+:: Register in Windows Startup list (launches silently in low-RAM System Tray on PC boot)
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "HIM_LanBridge" /t REG_SZ /d "\"%EXE_PATH%\" --tray" /f >nul
+
 echo.
-echo LanBridge installed successfully to %INSTALL_DIR%
+echo LanBridge v1.2.0 installed to %INSTALL_DIR% and added to Windows Startup (Silent Tray).
 pause

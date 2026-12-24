@@ -35,15 +35,15 @@
 - **Messaging yourself on WhatsApp / Telegram** just to move a link, OTP, password, or code snippet between your PC and Android — gone.
 - **Compressed, blurry photos & videos** from chat apps or slow cloud uploads — replaced with direct lossless local Wi-Fi transfers verified by SHA-256.
 - **Crooked whiteboard / notebook photos** that take 5 steps to crop, upload, download, and insert — snap once on Android and hit `Ctrl+V` straight into Word, Notion, Discord, or VS Code on Windows.
+- **RAM-hungry background apps** — closing the Windows UI completely unloads Edge WebView2 (~100 MB freed) and keeps LanBridge running silently in the System Tray at ~45–55 MB RAM, with built-in **Start with Windows** support.
 - **Privacy leaks, logins & paywalls** — zero accounts, zero cloud servers, zero ads, and pinned TLS encryption that never leaves your router or mobile hotspot.
 - **Broken clipboard sync on Android 10–16** — works cleanly without root via instant PC→Phone push, offline text queuing, Pull PC Text, Quick Settings Tile, and Android Share Sheet.
-- **USB cable hunting & bloated transfer apps** — pair once with a QR code, or flip **Text-Only Mode** when you just want an ultra-lightweight clipboard bridge.
 
 ---
 
 ## What Is LanBridge?
 
-**LanBridge** (by **HIM Production**) is a free, open-source, 100% local Windows ↔ Android bridge over Wi-Fi or mobile hotspot. It gives you instant two-way encrypted clipboard sync (with a dedicated **Text-Only Mode**), lossless raw file transfers, and one-tap **Snap Whiteboard / Notes → Windows `Ctrl+V`** — with zero cloud servers and zero compression.
+**LanBridge** (by **HIM Production**) is a free, open-source, 100% local Windows ↔ Android bridge over Wi-Fi or mobile hotspot. It gives you instant two-way encrypted clipboard sync (with **Low-RAM System Tray**, **Windows Startup**, and **Text-Only Mode**), lossless raw file transfers, and one-tap **Snap Whiteboard / Notes → Windows `Ctrl+V`** — with zero cloud servers and zero compression.
 
 ---
 
@@ -65,6 +65,7 @@
 
 | Feature | What It Does |
 | :--- | :--- |
+| **Low-RAM System Tray & PC Startup** | Closing the Windows window unloads the WebView2 UI process completely (~45–55 MB idle RAM) while keeping clipboard sync alive in the System Tray. Optional **Start with Windows (Silent Tray)** launches automatically at sign-in with no popup window. |
 | **PC → Phone Instant `Ctrl+C`** | Copy any link, OTP, or snippet on Windows — it lands straight on your Android clipboard with a heads-up alert (**Copy Again** & **Open Link**). Offline phones receive queued text automatically on reconnect. |
 | **Snap Whiteboard → PC `Ctrl+V`** | Snap a notebook page or whiteboard on Android. On-device **ML Kit Document Scanner** crops & straightens it and loads it directly onto Windows `Ctrl+V` — paste into Word, Notion, Discord, or VS Code. |
 | **Dedicated Text-Only Mode** | Flip **Text-Only Mode** on either device for an ultra-clean, lightweight text & link bridge without file/camera controls. |
@@ -82,7 +83,7 @@
 ### Setup in 30 Seconds
 
 1. **Connect both devices** to the same Wi-Fi network (or your phone's mobile hotspot).
-2. **Install on Windows:** Run **`LanBridge-Setup.exe`** and allow **Private networks** (port `53318`) when Windows Firewall prompts.
+2. **Install on Windows:** Run **`LanBridge-Setup.exe`** (keep *"Start LanBridge silently in System Tray when Windows starts"* checked if you want auto-start) and allow **Private networks** (port `53318`) when Windows Firewall prompts.
 3. **Install on Android:** Install **`LanBridge-Android.apk`**.
 4. **Scan QR Once:** Open LanBridge on Android and tap **Scan PC QR**. You're paired.
 
@@ -90,7 +91,7 @@
 
 | Direction | How to Trigger |
 | :--- | :--- |
-| **Windows → Android (Text)** | Press **`Ctrl+C`** anywhere on Windows, type in the box + **`Ctrl+Enter`**, or tap **Pull PC Text** on Android. |
+| **Windows → Android (Text)** | Press **`Ctrl+C`** anywhere on Windows (even when minimized to the System Tray), type in the box + **`Ctrl+Enter`**, or tap **Pull PC Text** on Android. |
 | **Android → Windows (Text)** | Tap **Send Clip → PC** in the notification, tap the **Quick Settings Tile**, or use **Share → Send to PC (LanBridge)** from any app. |
 | **Android → Windows (Whiteboard / Notes)** | Tap **Snap Whiteboard / Notes → PC Ctrl+V**, take the shot, then press **`Ctrl+V`** on Windows. |
 | **Files (Both Ways)** | Drag & drop onto the Windows app, or tap **Send Lossless File** / **Share → LanBridge** on Android. |
@@ -105,6 +106,7 @@
 - **Phone stays on "Connecting…" or "Offline":** Verify both devices are on the same Wi-Fi/hotspot and Windows Defender Firewall allows **LanBridge** on **Private networks** (TCP port `53318`).
 - **Windows SmartScreen prompt:** LanBridge is a free, open-source indie app without a paid EV signing certificate — click **More info → Run anyway** on first install.
 - **Switched to a new Wi-Fi network:** Tap **Scan PC QR** once on Android to refresh the PC's local IP.
+- **Re-opening after closing to tray:** Click the **LanBridge** icon in the Windows System Tray (bottom-right taskbar chevron `^`), or simply click the Start Menu / Desktop icon again. Right-click the tray icon → **Quit LanBridge** to stop background sync completely.
 
 </details>
 
@@ -115,7 +117,7 @@
 
 - **Windows (`windows/`):** Install Python 3.10+, then double-click `windows/run_dev.bat` (dev mode) or `windows/build_exe.bat` (builds `LanBridge.exe`).
 - **Android (`android/`):** Open `android/` in Android Studio or run `gradle assembleRelease` (JDK 17 + Gradle 8.7).
-- **Automated Releases:** Pushing a tag like `v1.1.1` builds `LanBridge-Setup.exe`, `LanBridge-Windows-Portable.zip`, and `LanBridge-Android.apk` automatically via `.github/workflows/`.
+- **Automated Releases:** Pushing a tag like `v2.0.0` builds `LanBridge-Setup.exe`, `LanBridge-Windows-Portable.zip`, and `LanBridge-Android.apk` automatically via `.github/workflows/`.
 
 </details>
 

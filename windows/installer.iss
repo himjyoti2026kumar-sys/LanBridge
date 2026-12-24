@@ -1,8 +1,8 @@
-; Inno Setup 6 Script — LanBridge (HIM Production)
-; Builds setup_out\LanBridge-Setup.exe with clean in-place upgrade support
+; Inno Setup 6 Script — LanBridge v1.2 (HIM Production)
+; Clean in-place upgrades + optional Windows Startup (Silent Low-RAM System Tray)
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.1.0"
+  #define MyAppVersion "1.2.0"
 #endif
 
 [Setup]
@@ -34,10 +34,14 @@ RestartApplications=no
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "startup"; Description: "Start LanBridge silently in System Tray when Windows starts (Low RAM)"; GroupDescription: "Startup & Shortcuts:"
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "Startup & Shortcuts:"
 
 [Files]
 Source: "dist\LanBridge\*"; DestDir: "{app}"; Excludes: "UninstallLanBridge.exe"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "HIM_LanBridge"; ValueData: """{app}\LanBridge.exe"" --tray"; Flags: uninsdeletevalue; Tasks: startup
 
 [Icons]
 Name: "{autoprograms}\LanBridge"; Filename: "{app}\LanBridge.exe"; WorkingDir: "{app}"; IconFilename: "{app}\_internal\assets\app_icon.ico"; Comment: "LanBridge by HIM Production"
