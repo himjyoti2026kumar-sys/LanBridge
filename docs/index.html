@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LanBridge — HIM Production | Encrypted Local Wi-Fi Clipboard &amp; Camera Drop</title>
+  <meta name="description" content="Download LanBridge by HIM Production — encrypted, zero-cloud local Wi-Fi clipboard sync (with Text-Only Mode), lossless file transfer, and Snap Whiteboard to Windows Ctrl+V." />
+  <link rel="icon" type="image/x-icon" href="assets/app_icon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0e0f12;
+      --card: #181c24;
+      --surface: #212633;
+      --border: #2c3344;
+      --text: #f3f5f9;
+      --muted: #98a2b3;
+      --accent: #e61e25;
+      --accent-hover: #c9161d;
+      --accent-soft: rgba(230, 30, 37, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .bg-glow {
+      position: fixed;
+      top: -170px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 940px;
+      height: 540px;
+      background: radial-gradient(ellipse at center, rgba(230, 30, 37, 0.18) 0%, rgba(230, 30, 37, 0.03) 48%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* ========== NAVBAR ========== */
+    header.nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(14, 15, 18, 0.8);
+      border-bottom: 1px solid rgba(44, 51, 68, 0.65);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .nav-brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: block;
+    }
+    .nav-brand strong { font-size: 1.06rem; letter-spacing: -0.02em; display: block; line-height: 1.1; }
+    .nav-brand span { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: var(--accent);
+      color: #fff !important;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600 !important;
+    }
+    .nav-cta:hover { background: var(--accent-hover); }
+
+    /* ========== HERO ========== */
+    .hero {
+      padding: 68px 0 48px;
+      text-align: center;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(230, 30, 37, 0.38);
+      color: #ff6b70;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+    .hero h1 {
+      margin: 0 auto 16px;
+      max-width: 820px;
+      font-size: clamp(2.15rem, 5vw, 3.55rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+    }
+    .hero h1 .accent {
+      background: linear-gradient(135deg, #ff3b42 0%, #ff7a59 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p.lead {
+      margin: 0 auto 30px;
+      max-width: 660px;
+      color: var(--muted);
+      font-size: 1.06rem;
+    }
+
+    /* ========== DUAL PLATFORM DOWNLOAD CARDS ========== */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      max-width: 820px;
+      margin: 0 auto 18px;
+      text-align: left;
+    }
+    .dl-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .dl-card:hover { border-color: rgba(230, 30, 37, 0.55); transform: translateY(-2px); }
+    .dl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .dl-title { display: flex; align-items: center; gap: 10px; }
+    .dl-badge-os {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+      background: var(--accent-soft);
+      border: 1px solid rgba(230, 30, 37, 0.32);
+      color: #ff6b70;
+    }
+    .dl-badge-os.android {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.34);
+      color: #34d399;
+    }
+    .dl-title h3 { margin: 0; font-size: 1.05rem; }
+    .dl-title small { color: var(--muted); font-size: 0.78rem; display: block; }
+    .dl-size {
+      font-size: 0.75rem;
+      font-family: Consolas, monospace;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .dl-desc { margin: 0; color: var(--muted); font-size: 0.87rem; }
+    .dl-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(230, 30, 37, 0.32);
+      flex: 1;
+    }
+    .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 12px 30px rgba(230, 30, 37, 0.44); }
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.22);
+      flex: 1;
+    }
+    .btn-green:hover { background: #0ea572; }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: #293041; border-color: #424c63; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--border);
+      padding: 9px 14px;
+      font-size: 0.84rem;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+
+    .release-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 42px;
+    }
+    .release-meta a { color: #cbd5e1; text-decoration: none; border-bottom: 1px dashed #4b5563; }
+    .release-meta a:hover { color: #fff; border-color: #fff; }
+
+    /* ========== INTERACTIVE PC + PHONE BRIDGE SHOWCASE ========== */
+    .showcase-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #121212;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+      text-align: left;
+    }
+    .win-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #181a20;
+      border-bottom: 1px solid #252a35;
+      font-size: 0.8rem;
+      color: var(--muted);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .win-title-left { display: flex; align-items: center; gap: 8px; }
+    .win-title-left img { width: 18px; height: 18px; border-radius: 4px; }
+    .mock-controls { display: flex; align-items: center; gap: 8px; }
+    .mode-switch {
+      display: inline-flex;
+      background: #12151b;
+      border: 1px solid #2c3344;
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .mode-btn.active { background: var(--accent); color: #fff; }
+    .mock-him {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: #191c22;
+      border: 1px solid #2e3543;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .mock-him strong { color: #ff4d54; }
+    .mock-him:hover { border-color: var(--accent); color: #fff; }
+
+    .bridge-stage {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 16px;
+      padding: 20px;
+      align-items: stretch;
+    }
+    .mock-pane {
+      background: #191c22;
+      border: 1px solid #2a303d;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pane-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #34d399;
+      font-weight: 600;
+      font-size: 0.72rem;
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .sim-row { display: flex; gap: 8px; }
+    .sim-input {
+      flex: 1;
+      background: #212630;
+      border: 1px solid #2e3543;
+      border-radius: 8px;
+      color: var(--text);
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+    .sim-input:focus { outline: none; border-color: var(--accent); }
+    .sim-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sim-btn:hover { background: var(--accent-hover); }
+    .sim-btn.sec { background: #212630; border: 1px solid #2e3543; color: var(--text); }
+    .sim-feed { display: flex; flex-direction: column; gap: 8px; }
+    .sim-item {
+      background: #212630;
+      border: 1px solid #2e3543;
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+    }
+    .sim-item-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .sim-tag {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: rgba(230, 30, 37, 0.16);
+      color: #ff7a7f;
+    }
+    .sim-tag.green { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .phone-frame {
+      background: #14171e;
+      border: 2px solid #2d3446;
+      border-radius: 22px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .phone-notch {
+      width: 64px;
+      height: 5px;
+      border-radius: 999px;
+      background: #2c3344;
+      margin: 0 auto 4px;
+    }
+    .phone-notif {
+      background: #202634;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.76rem;
+    }
+    .phone-notif strong { color: #34d399; display: block; margin-bottom: 2px; font-size: 0.74rem; }
+    .phone-notif-text { color: var(--text); word-break: break-word; }
+    .phone-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .phone-chip {
+      font-size: 0.68rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(230, 30, 37, 0.18);
+      color: #ff8085;
+      font-weight: 600;
+    }
+    .hidden { display: none !important; }
+
+    /* ========== SECTIONS ========== */
+    section.block { padding: 62px 0; }
+    .sec-head { text-align: center; margin-bottom: 38px; }
+    .sec-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+      letter-spacing: -0.025em;
+    }
+    .sec-head p { margin: 0 auto; max-width: 600px; color: var(--muted); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .feat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .feat-card:hover { border-color: rgba(230, 30, 37, 0.5); transform: translateY(-2px); }
+    .feat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(230, 30, 37, 0.28);
+      color: #ff5a60;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+      margin-bottom: 14px;
+    }
+    .feat-card h3 { margin: 0 0 8px; font-size: 1.03rem; }
+    .feat-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+    }
+    .step-card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .step-card p { margin: 0; color: var(--muted); font-size: 0.89rem; }
+
+    .callout {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      color: #fde68a;
+      font-size: 0.88rem;
+    }
+    .callout strong { color: #fef3c7; }
+
+    .him-banner {
+      background: linear-gradient(135deg, #16181f 0%, #121212 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+    .him-banner img {
+      width: 220px;
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid #262a34;
+    }
+    .him-banner-copy { flex: 1; min-width: 240px; }
+    .him-banner-copy h2 { margin: 0 0 8px; font-size: 1.55rem; }
+    .him-banner-copy p { margin: 0 0 18px; color: var(--muted); font-size: 0.94rem; }
+
+    /* ========== SPLASH PREVIEW MODAL ========== */
+    #splashModal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #121212;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splashModal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .sp-glow {
+      position: absolute;
+      width: 360px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(230, 30, 37, 0.36) 0%, rgba(230, 30, 37, 0) 70%);
+      filter: blur(28px);
+      opacity: 0;
+    }
+    .sp-img {
+      position: relative;
+      width: min(440px, 78vw);
+      opacity: 0;
+      transform: scale(0.9) translateY(10px);
+      filter: blur(8px);
+    }
+    .sp-bar {
+      margin-top: 26px;
+      width: 150px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .sp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, transparent, var(--accent), #ff5a5f);
+    }
+    #splashModal.playing .sp-img { animation: himTitleFadeIn 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards; }
+    #splashModal.playing .sp-glow { animation: glowFadeIn 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    #splashModal.playing .sp-bar-fill { animation: barSweep 2.1s cubic-bezier(0.4, 0, 0.2, 1) 0.4s forwards; }
+    .sp-hint {
+      position: absolute;
+      bottom: 24px;
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.35);
+    }
+    @keyframes himTitleFadeIn {
+      0% { opacity: 0; transform: scale(0.9) translateY(10px); filter: blur(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0px); }
+    }
+    @keyframes glowFadeIn {
+      0% { opacity: 0; transform: scale(0.75); }
+      55% { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 0.65; transform: scale(1); }
+    }
+    @keyframes barSweep { 0% { width: 0%; } 100% { width: 100%; } }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .foot-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .foot-links { display: flex; gap: 18px; }
+    .foot-links a { color: var(--muted); text-decoration: none; }
+    .foot-links a:hover { color: var(--text); }
+
+    @media (max-width: 860px) {
+      .dl-grid, .grid-3, .steps-grid, .bridge-stage { grid-template-columns: 1fr; }
+      .nav-links a:not(.nav-cta) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- Navbar -->
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="nav-brand" href="#top">
+        <img src="assets/logo.png" alt="LanBridge logo" />
+        <div>
+          <strong>LanBridge</strong>
+          <span>HIM Production</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#setup">Quick Setup</a>
+        <a id="navRepoLink" href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-cta" href="#download">Download v1.1</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <!-- Hero -->
+    <section class="hero" id="download">
+      <div class="pill-badge">
+        <span class="pill-dot"></span>
+        <span id="versionBadge">Windows &amp; Android · v1.1.0 · 100% Local Encrypted Wi-Fi</span>
+      </div>
+
+      <h1>
+        PC &harr; Phone <span class="accent">Clipboard</span><br />
+        &amp; Instant Camera Drop.
+      </h1>
+
+      <p class="lead">
+        Stop messaging yourself on WhatsApp. Sync text in both directions (including a lightweight <strong>Text-Only Mode</strong>), transfer lossless files over local Wi-Fi with pinned TLS, and snap whiteboards straight onto Windows <strong>Ctrl+V</strong>.
+      </p>
+
+      <!-- Dual Platform Download Cards -->
+      <div class="dl-grid">
+        <!-- Windows Card -->
+        <div class="dl-card">
+          <div>
+            <div class="dl-head">
+              <div class="dl-title">
+                <div class="dl-badge-os">WIN</div>
+                <div>
+                  <h3>Windows Desktop</h3>
+                  <small>Windows 10 / 11 (64-bit) · In-Place Upgradable</small>
+                </div>
+              </div>
+              <span id="winSizeBadge" class="dl-size">Setup .exe</span>
+            </div>
+            <p class="dl-desc" style="margin-top:10px;">
+              Event-driven <code>Ctrl+C</code> mirroring, local TLS QR pairing, lossless file beam, and instant <code>CF_DIB</code> image paste.
+            </p>
+          </div>
+          <div class="dl-actions">
+            <a id="winSetupBtn" class="btn btn-primary" href="#setup">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>LanBridge-Setup.exe</span>
+            </a>
+            <a id="winPortableBtn" class="btn btn-secondary" href="#setup">Portable ZIP</a>
+          </div>
+        </div>
+
+        <!-- Android Card -->
+        <div class="dl-card">
+          <div>
+            <div class="dl-head">
+              <div class="dl-title">
+                <div class="dl-badge-os android">APK</div>
+                <div>
+                  <h3>Android Companion</h3>
+                  <small>Android 7.0 – 16 · Signed Release APK</small>
+                </div>
+              </div>
+              <span id="apkSizeBadge" class="dl-size">Android .apk</span>
+            </div>
+            <p class="dl-desc" style="margin-top:10px;">
+              QR pairing with TLS certificate pinning, Pull PC Text, Quick Settings Tile, Share Sheet, and ML Kit Document Scanner.
+            </p>
+          </div>
+          <div class="dl-actions">
+            <a id="androidApkBtn" class="btn btn-green" href="#setup">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>LanBridge-Android.apk</span>
+            </a>
+            <button id="previewIntroBtn" class="btn btn-ghost" type="button">Preview Intro</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="release-meta">
+        <span id="releaseStatusText">Zero cloud servers · Zero accounts · Open-source MIT</span>
+        <span>·</span>
+        <a id="allReleasesLink" href="https://github.com" target="_blank" rel="noopener">All GitHub Releases</a>
+      </div>
+
+      <!-- Interactive PC <-> Android Bridge Preview -->
+      <div class="showcase-wrap">
+        <div class="win-titlebar">
+          <div class="win-title-left">
+            <img src="assets/logo.png" alt="" />
+            <span>LanBridge v1.1 — Interactive Bridge Preview</span>
+          </div>
+          <div class="mock-controls">
+            <div class="mode-switch">
+              <button id="modeFullBtn" class="mode-btn active" type="button">Full Bridge</button>
+              <button id="modeTextBtn" class="mode-btn" type="button">Text-Only Mode</button>
+            </div>
+            <button id="mockHimBadge" class="mock-him" type="button"><strong>HIM</strong> production</button>
+          </div>
+        </div>
+
+        <div class="bridge-stage">
+          <!-- PC Side -->
+          <div class="mock-pane">
+            <div class="pane-top">
+              <strong>Windows PC (192.168.1.42:53318)</strong>
+              <span class="live-pill"><span class="live-dot"></span>Pinned TLS Connected</span>
+            </div>
+            <div class="sim-row">
+              <input id="simTextInput" class="sim-input" type="text" value="https://github.com/HIM-Production" placeholder="Type text to test PC → Mobile sync preview…" />
+              <button id="simPushBtn" class="sim-btn" type="button">Send to Phone</button>
+            </div>
+            <div id="simFeed" class="sim-feed">
+              <div class="sim-item">
+                <div class="sim-item-meta">
+                  <span class="sim-tag">PC → Phone Text</span>
+                  <span>Auto Ctrl+C · Just now</span>
+                </div>
+                <div>https://github.com/HIM-Production</div>
+              </div>
+              <div id="simSnapItem" class="sim-item">
+                <div class="sim-item-meta">
+                  <span class="sim-tag green">Snap Ready for Ctrl+V</span>
+                  <span>Pixel / Android · ML Kit Straightened</span>
+                </div>
+                <div>whiteboard_notes_1142.jpg (842 KB · SHA-256 Verified · Loaded to CF_DIB)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phone Side -->
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="pane-top" style="font-size:0.72rem;">
+              <strong>LanBridge Android</strong>
+              <span style="color:#34d399;">Online</span>
+            </div>
+            <div class="phone-notif">
+              <strong>From Windows PC (Copied)</strong>
+              <div id="phoneNotifBody" class="phone-notif-text">https://github.com/HIM-Production</div>
+              <div class="phone-actions">
+                <span class="phone-chip">Copy Again</span>
+                <span id="phoneOpenLinkChip" class="phone-chip">Open Link</span>
+              </div>
+            </div>
+            <button id="simSnapBtn" class="sim-btn" type="button" style="width:100%; font-size:0.76rem;">
+              Snap Whiteboard → PC Ctrl+V
+            </button>
+            <button id="simPullBtn" class="sim-btn sec" type="button" style="width:100%; font-size:0.76rem;">
+              Pull PC Text
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="block" id="features">
+      <div class="sec-head">
+        <h2>Fast, Private, and Built for Everyday Work</h2>
+        <p>Everything stays strictly inside your home Wi-Fi or mobile hotspot—no external servers, no compression, and no subscriptions.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="feat-card">
+          <div class="feat-icon">TEXT</div>
+          <h3>Instant PC &harr; Mobile Text Sync</h3>
+          <p>Press <code>Ctrl+C</code> on Windows to mirror links, OTPs, and snippets straight to Android with one-tap Copy Again and Open Link actions—plus offline queuing when your phone sleeps.</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-icon">SNAP</div>
+          <h3>Snap Whiteboard &rarr; PC Ctrl+V</h3>
+          <p>Uses Google ML Kit Document Scanner on-device to crop and straighten notebook or whiteboard photos, beaming them straight onto Windows <code>CF_DIB</code> clipboard.</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-icon">LITE</div>
+          <h3>Dedicated Text-Only Mode</h3>
+          <p>Switch on Text-Only Mode on Windows and Android whenever you want a focused, lightweight clipboard bridge without file or camera controls.</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-icon">TLS</div>
+          <h3>Local Encrypted &amp; Cert-Pinned</h3>
+          <p>Windows generates a local self-signed TLS certificate and embeds its <code>SHA-256</code> fingerprint in the QR code so Android verifies the exact PC every time.</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-icon">RAW</div>
+          <h3>Lossless File Transfers</h3>
+          <p>Drag and drop full-resolution photos, videos, or documents in either direction with streaming HTTP uploads and SHA-256 integrity checks.</p>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-icon">UPG</div>
+          <h3>Clean In-Place Upgrades</h3>
+          <p>Windows Inno Setup automatically closes running instances while preserving pairing and downloads, and signed Android APKs update smoothly in place.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Setup Steps -->
+    <section class="block" id="setup">
+      <div class="sec-head">
+        <h2>Pair in 20 Seconds</h2>
+        <p>Connect both devices to the same Wi-Fi router or your phone's mobile hotspot.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>Install on Windows</h3>
+          <p>Download and run <strong>LanBridge-Setup.exe</strong>. When Windows Firewall prompts for port <code>53318</code>, allow <strong>Private networks</strong>.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>Install Android APK</h3>
+          <p>Download and open <strong>LanBridge-Android.apk</strong> on your phone (enable <em>Install unknown apps</em> for your browser if prompted).</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>Scan QR &amp; Sync</h3>
+          <p>Tap <strong>Scan PC QR</strong> inside LanBridge Android. Your PC and phone are now encrypted and synced for clipboard, text, files, and snaps.</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>SmartScreen &amp; Play Protect note:</strong> Because LanBridge is a free, open-source indie app from HIM Production without paid store signing, Windows SmartScreen may ask you to click <strong>More info &rarr; Run anyway</strong>, and Android may ask to allow installing from your browser. Every line of code and both build workflows are publicly inspectable on GitHub.
+      </div>
+    </section>
+
+    <!-- HIM Production Banner -->
+    <section class="block" style="padding-top: 14px;">
+      <div class="him-banner">
+        <img src="assets/him_splash.png" alt="HIM production" />
+        <div class="him-banner-copy">
+          <h2>Crafted by HIM Production</h2>
+          <p>Open-source under the MIT License. Built with Python, FastAPI, pywebview, Win32 ctypes, Kotlin, OkHttp, and ML Kit for instant zero-cloud collaboration between Windows and Android.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a id="bannerWinBtn" class="btn btn-primary" href="#download" style="flex:0; padding:11px 18px; font-size:0.88rem;">Download for Windows</a>
+            <a id="bannerApkBtn" class="btn btn-green" href="#download" style="flex:0; padding:11px 18px; font-size:0.88rem;">Download APK</a>
+            <a id="bannerRepoBtn" class="btn btn-secondary" href="https://github.com" target="_blank" rel="noopener" style="padding:11px 18px; font-size:0.88rem;">View Source on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <div>&copy; 2026 <strong>HIM Production</strong> · LanBridge · MIT License</div>
+      <div class="foot-links">
+        <a id="footRepoLink" href="https://github.com" target="_blank" rel="noopener">Repository</a>
+        <a id="footReleasesLink" href="https://github.com" target="_blank" rel="noopener">Releases</a>
+        <a id="footIssuesLink" href="https://github.com" target="_blank" rel="noopener">Report Issue</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- HIM Production Intro Preview Modal -->
+  <div id="splashModal" title="Click anywhere to close">
+    <div class="sp-glow"></div>
+    <img class="sp-img" src="assets/him_splash.png" alt="HIM production" />
+    <div class="sp-bar"><div class="sp-bar-fill"></div></div>
+    <div class="sp-hint">HIM Production · Click anywhere to close</div>
+  </div>
+
+  <script>
+    // Optional manual override if hosting on a custom domain instead of *.github.io
+    const MANUAL_GITHUB_OWNER = "";
+    const MANUAL_GITHUB_REPO = "";
+
+    function detectRepoInfo() {
+      if (MANUAL_GITHUB_OWNER && MANUAL_GITHUB_REPO) {
+        return { owner: MANUAL_GITHUB_OWNER, repo: MANUAL_GITHUB_REPO };
+      }
+      const host = window.location.hostname || "";
+      if (host.endsWith(".github.io")) {
+        const owner = host.replace(/\.github\.io$/i, "");
+        const parts = window.location.pathname.split("/").filter(Boolean);
+        const repo = parts[0] || "HIM-LanBridge";
+        return { owner, repo };
+      }
+      return null;
+    }
+
+    function formatMB(bytes) {
+      if (!bytes) return "";
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    async function wireGitHubReleaseLinks() {
+      const info = detectRepoInfo();
+      if (!info) return;
+
+      const repoUrl = `https://github.com/${info.owner}/${info.repo}`;
+      const releasesUrl = `${repoUrl}/releases`;
+      const fallbackSetup = `${releasesUrl}/latest/download/LanBridge-Setup.exe`;
+      const fallbackPortable = `${releasesUrl}/latest/download/LanBridge-Windows-Portable.zip`;
+      const fallbackApk = `${releasesUrl}/latest/download/LanBridge-Android.apk`;
+
+      ["navRepoLink", "bannerRepoBtn", "footRepoLink"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = repoUrl;
+      });
+      ["allReleasesLink", "footReleasesLink"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = releasesUrl;
+      });
+      const issuesEl = document.getElementById("footIssuesLink");
+      if (issuesEl) issuesEl.href = `${repoUrl}/issues`;
+
+      ["winSetupBtn", "bannerWinBtn"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = fallbackSetup;
+      });
+      const portableBtn = document.getElementById("winPortableBtn");
+      if (portableBtn) portableBtn.href = fallbackPortable;
+
+      ["androidApkBtn", "bannerApkBtn"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.href = fallbackApk;
+      });
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${info.owner}/${info.repo}/releases/latest`, {
+          headers: { Accept: "application/vnd.github+json" },
+        });
+        if (!res.ok) return;
+        const release = await res.json();
+        const tag = release.tag_name || "v1.1.0";
+        const assets = release.assets || [];
+
+        const setupAsset = assets.find((a) => /setup.*\.exe$/i.test(a.name));
+        const portableAsset = assets.find((a) => /portable.*\.zip$/i.test(a.name));
+        const apkAsset = assets.find((a) => /\.apk$/i.test(a.name));
+
+        document.getElementById("versionBadge").textContent =
+          `Windows & Android · ${tag} · 100% Local Encrypted Wi-Fi`;
+
+        if (setupAsset && setupAsset.browser_download_url) {
+          ["winSetupBtn", "bannerWinBtn"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.href = setupAsset.browser_download_url;
+          });
+          document.getElementById("winSizeBadge").textContent = formatMB(setupAsset.size);
+        }
+        if (portableAsset && portableAsset.browser_download_url && portableBtn) {
+          portableBtn.href = portableAsset.browser_download_url;
+          portableBtn.textContent = `Portable ZIP (${formatMB(portableAsset.size)})`;
+        }
+        if (apkAsset && apkAsset.browser_download_url) {
+          ["androidApkBtn", "bannerApkBtn"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.href = apkAsset.browser_download_url;
+          });
+          document.getElementById("apkSizeBadge").textContent = formatMB(apkAsset.size);
+        }
+        document.getElementById("releaseStatusText").textContent =
+          `Latest Release ${tag} · Zero cloud servers · Open-source MIT`;
+      } catch (_) {}
+    }
+
+    // Interactive Bridge Demo Controls
+    const modeFullBtn = document.getElementById("modeFullBtn");
+    const modeTextBtn = document.getElementById("modeTextBtn");
+    const simSnapItem = document.getElementById("simSnapItem");
+    const simSnapBtn = document.getElementById("simSnapBtn");
+    const simTextInput = document.getElementById("simTextInput");
+    const simFeed = document.getElementById("simFeed");
+    const phoneNotifBody = document.getElementById("phoneNotifBody");
+    const phoneOpenLinkChip = document.getElementById("phoneOpenLinkChip");
+
+    modeFullBtn.onclick = () => {
+      modeFullBtn.classList.add("active");
+      modeTextBtn.classList.remove("active");
+      simSnapItem.classList.remove("hidden");
+      simSnapBtn.classList.remove("hidden");
+    };
+    modeTextBtn.onclick = () => {
+      modeTextBtn.classList.add("active");
+      modeFullBtn.classList.remove("active");
+      simSnapItem.classList.add("hidden");
+      simSnapBtn.classList.add("hidden");
+    };
+
+    function pushSimText(text, label) {
+      const clean = (text || "").trim();
+      if (!clean) return;
+      phoneNotifBody.textContent = clean.slice(0, 140);
+      phoneOpenLinkChip.classList.toggle("hidden", !/https?:\/\//i.test(clean));
+
+      const card = document.createElement("div");
+      card.className = "sim-item";
+      const meta = document.createElement("div");
+      meta.className = "sim-item-meta";
+      const tag = document.createElement("span");
+      tag.className = "sim-tag";
+      tag.textContent = label;
+      const time = document.createElement("span");
+      time.textContent = "Delivered over LAN · Just now";
+      meta.append(tag, time);
+
+      const body = document.createElement("div");
+      body.textContent = clean.slice(0, 160);
+      card.append(meta, body);
+
+      simFeed.prepend(card);
+      while (simFeed.children.length > 3) simFeed.removeChild(simFeed.lastElementChild);
+    }
+
+    document.getElementById("simPushBtn").onclick = () => {
+      pushSimText(simTextInput.value, "PC → Phone Text");
+    };
+    simTextInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") pushSimText(simTextInput.value, "PC → Phone Text");
+    });
+    document.getElementById("simPullBtn").onclick = () => {
+      pushSimText(simTextInput.value || "Copied snippet from Windows PC", "Pulled from PC");
+    };
+    simSnapBtn.onclick = () => {
+      const card = document.createElement("div");
+      card.className = "sim-item";
+      card.innerHTML =
+        '<div class="sim-item-meta"><span class="sim-tag green">Snap Ready for Ctrl+V</span><span>Android ML Kit · Just now</span></div>' +
+        '<div>notebook_page_scan.jpg (Straightened · Loaded onto Windows CF_DIB)</div>';
+      simFeed.prepend(card);
+      while (simFeed.children.length > 3) simFeed.removeChild(simFeed.lastElementChild);
+    };
+
+    // HIM Production Splash Animation Preview Modal
+    const splashModal = document.getElementById("splashModal");
+    let modalTimer = null;
+
+    function closeSplashPreview() {
+      if (modalTimer) clearTimeout(modalTimer);
+      splashModal.classList.remove("open", "playing");
+    }
+    function openSplashPreview() {
+      if (modalTimer) clearTimeout(modalTimer);
+      splashModal.classList.remove("playing");
+      splashModal.classList.add("open");
+      void splashModal.offsetWidth;
+      splashModal.classList.add("playing");
+      modalTimer = setTimeout(closeSplashPreview, 2850);
+    }
+
+    document.getElementById("previewIntroBtn").onclick = openSplashPreview;
+    document.getElementById("mockHimBadge").onclick = openSplashPreview;
+    splashModal.onclick = closeSplashPreview;
+
+    wireGitHubReleaseLinks();
+  </script>
+</body>
+</html>
